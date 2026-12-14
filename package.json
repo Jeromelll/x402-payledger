@@ -1,0 +1,30 @@
+{
+  "name": "x402-payledger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "On-chain verified receipts and a reconcilable ledger for x402 payments on Stellar.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/demo/server.ts",
+    "demo": "tsx src/demo/server.ts",
+    "setup:testnet": "tsx scripts/setup-testnet.ts",
+    "e2e": "tsx scripts/e2e-testnet.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "express": "^4.21.2"
+  }
+}
