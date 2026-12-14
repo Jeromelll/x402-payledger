@@ -5,6 +5,8 @@ a fresh temporary directory (`mktemp -d`, nothing reused from the development wo
 fresh clone of the default branch. **Stellar testnet only**; no wallet, account or funds needed.
 
 **Tested commit:** `17bad45` — `17bad45 docs: state what a seller can do today and what is explicitly not built`.
+Later commits in this repository update dependencies (a non-breaking `npm audit fix`), documentation and CI; the
+code path exercised below is unchanged, and the post-update three-asset run is in [`EVIDENCE.md`](EVIDENCE.md).
 
 Prerequisites: Node.js ≥ 22.13 and npm, plus outbound HTTPS to `https://soroban-testnet.stellar.org` and
 `https://friendbot.stellar.org` (friendbot funds the throwaway accounts). The first start also deploys the demo
@@ -217,4 +219,5 @@ Amounts are integer base units (7 decimals), never floats.
   only in the temp directory's gitignored `.env` (mode `0600`), are never printed by the setup or demo scripts,
   and were absent from every captured output, so nothing needed redaction. Every key shown above is a public
   testnet address.
-- This transcript was produced at `17bad45`. Later commits in this repository touch documentation and CI only.
+- This transcript was produced at `17bad45`. Later commits update dependencies (non-breaking audit fixes),
+  documentation and CI, not the flow reproduced here.
