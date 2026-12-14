@@ -10,12 +10,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "dev": "tsx watch src/demo/server.ts",
-    "demo": "tsx src/demo/server.ts",
-    "setup:testnet": "tsx scripts/setup-testnet.ts",
-    "e2e": "tsx scripts/e2e-testnet.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "setup:testnet": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/setup-testnet.ts",
+    "demo": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx src/demo/server.ts",
+    "e2e": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/e2e-testnet.ts",
+    "capture:fixtures": "tsx scripts/capture-fixtures.ts"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
