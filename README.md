@@ -82,27 +82,32 @@ npm install
 ### The one command that starts the demo
 
 ```sh
-npm run setup:testnet   # once: generates keys, funds them from friendbot, deploys the SAC, mints 1000 TUSDC to the payer, writes .env
+npm install
 npm run demo            # starts the seller + UI on http://localhost:4021
 ```
 
-`npm run setup:testnet` is idempotent and reuses the keys already in `.env`. It prints the throwaway public
-addresses and the asset's SAC contract id.
+On a fresh clone there is no `.env` yet: `npm run demo` notices that, runs the testnet setup (generates
+throwaway keys, funds them from friendbot, deploys the asset's SAC, mints 1000 TUSDC to the payer, writes
+gitignored `.env`), and then starts the server. First start takes ~35 s; later starts are immediate. You can
+also run the setup explicitly with `npm run setup:testnet` (idempotent, reuses the keys in `.env` and prints the
+throwaway public addresses and the asset's SAC contract id).
 
 Open **http://localhost:4021**.
 
 ### Exact steps a judge follows to reproduce a payment
 
 1. `npm install`
-2. `npm run setup:testnet` — creates `.env`, funds payer/seller, deploys the testnet asset contract. Takes ~15 s.
-3. `npm run demo` — seller starts on `http://localhost:4021`.
-4. Open `http://localhost:4021` and click **“Pay 0.1 TUSDC → GET /api/quote”**.
+2. `npm run demo` — on first run this provisions throwaway testnet keys and the test asset (~35 s), then the
+   seller starts on `http://localhost:4021`.
+3. Open `http://localhost:4021` and click **“Pay 0.1 TUSDC → GET /api/quote”**.
    The page runs the real exchange: `402` quote → on-chain SEP-41 transfer → retry with `X-PAYMENT` → `200` + signed
    receipt. It lists each step; the tx hash links to stellar.expert and the receipt links to `/verify`.
-5. Click **“open the verifier →”** (or the `verify` link in the ledger table). The page recomputes the canonical
+4. Click **“open the verifier →”** (or the `verify` link in the ledger table). The page recomputes the canonical
    hash, checks the Ed25519 signature, re-reads the payment transaction from testnet and shows each check as
    pass/fail with the observed values.
-6. Optional: click **Download CSV** or open `http://localhost:4021/api/receipts/summary`.
+5. Optional: click **Download CSV** or open `http://localhost:4021/api/receipts/summary`.
+6. Optional automated proof in another terminal: `npm run e2e` (uses the same `.env`, pays for both resources,
+   verifies the receipts, checks replay rejection and the ledger API, rewrites `docs/EVIDENCE.md`).
 
 Equivalent without the button, from a terminal (server running in another terminal):
 
@@ -238,8 +243,8 @@ numbers, the full signed receipt, every check with observed values, the replay r
 
 Committed run (Stellar testnet, 2026-12-14):
 
-- `GET /api/quote` — 0.10 TUSDC — tx `9fc39e20941ceb300ebf025dda7a9b11006152546c81c0228f05d0ecb18624fa` (ledger 6248470), receipt `e415f57a818a74d322838bc10bcf0236e1abeab11d1cd078b48a430b5bf59bd7`
-- `GET /api/premium/signal` — 0.25 TUSDC — tx `2d75f690c7caa7c42f9d1047fb3050eee55dc318f235c60327a0d49334aeb1f4` (ledger 6248471), receipt `af2d4bceb9a9d5749962642275b16aa916a746b594166df73570924bcd9d4d83`
+- `GET /api/quote` — 0.1 TUSDC — tx `a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549` (ledger 6248527), receipt `b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf`
+- `GET /api/premium/signal` — 0.25 TUSDC — tx `08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee` (ledger 6248528), receipt `3f24333f8cd53bba200d20b46c98dae634b5440f7632d03e2e26d8c3aa78e3cd`
 
 ## Repository layout
 

@@ -1,6 +1,6 @@
 # Evidence — real testnet x402 payment, verified, receipted, reconciled
 
-Captured 2026-12-14T16:33:31.133Z by `npm run e2e` (`scripts/e2e-testnet.ts`).
+Captured 2026-12-14T16:38:14.732Z by `npm run e2e` (`scripts/e2e-testnet.ts`).
 
 Everything below is from **Stellar testnet** only. No mainnet, no real funds.
 
@@ -25,8 +25,8 @@ public testnet issuer (its SAC id is the well-known testnet USDC contract).
 
 | Resource | Price | Transaction | Ledger | Ledger close (UTC) | Receipt id |
 |---|---|---|---|---|---|
-| `/api/quote` | 0.1 TUSDC | [`9fc39e20941ceb300ebf025dda7a9b11006152546c81c0228f05d0ecb18624fa`](https://stellar.expert/explorer/testnet/tx/9fc39e20941ceb300ebf025dda7a9b11006152546c81c0228f05d0ecb18624fa) | 6248470 | 2026-12-14T16:33:23.000Z | `e415f57a818a74d322838bc10bcf0236e1abeab11d1cd078b48a430b5bf59bd7` |
-| `/api/premium/signal` | 0.25 TUSDC | [`2d75f690c7caa7c42f9d1047fb3050eee55dc318f235c60327a0d49334aeb1f4`](https://stellar.expert/explorer/testnet/tx/2d75f690c7caa7c42f9d1047fb3050eee55dc318f235c60327a0d49334aeb1f4) | 6248471 | 2026-12-14T16:33:28.000Z | `af2d4bceb9a9d5749962642275b16aa916a746b594166df73570924bcd9d4d83` |
+| `/api/quote` | 0.1 TUSDC | [`a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549`](https://stellar.expert/explorer/testnet/tx/a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549) | 6248527 | 2026-12-14T16:38:08.000Z | `b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf` |
+| `/api/premium/signal` | 0.25 TUSDC | [`08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee`](https://stellar.expert/explorer/testnet/tx/08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee) | 6248528 | 2026-12-14T16:38:13.000Z | `3f24333f8cd53bba200d20b46c98dae634b5440f7632d03e2e26d8c3aa78e3cd` |
 
 Each row came from the full x402 exchange: `GET` without payment → `402` with `PaymentRequirements` and a
 `requestId` → client submits a SEP-41 `transfer(payer → payTo, ≥ price)` to the SAC on testnet → client retries
@@ -35,33 +35,33 @@ it, and returns `200` with the receipt.
 
 ## Verification through the public endpoints
 
-### `/api/quote` — `9fc39e20941ceb300ebf025dda7a9b11006152546c81c0228f05d0ecb18624fa`
+### `/api/quote` — `a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549`
 
-Signature: **valid** (Ed25519, signer `GCZUNLJ5DMWWBXDTDRMLDPBRFLOW7VMZWDMDVQA7A2HZSXYH4EY523O6`, trusted: true). Canonical hash: **valid** (`e415f57a818a74d322838bc10bcf0236e1abeab11d1cd078b48a430b5bf59bd7`). On-chain re-check: **valid**.
+Signature: **valid** (Ed25519, signer `GCZUNLJ5DMWWBXDTDRMLDPBRFLOW7VMZWDMDVQA7A2HZSXYH4EY523O6`, trusted: true). Canonical hash: **valid** (`b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf`). On-chain re-check: **valid**.
 
 | Check | Result | Expected | Observed |
 |---|---|---|---|
 | Transaction exists and succeeded on chain | pass | `SUCCESS` | `SUCCESS` |
-| Ledger close time inside the allowed window | pass | `2026-12-14T16:32:49.768Z .. 2026-12-14T16:36:19.768Z` | `2026-12-14T16:33:23.000Z` |
+| Ledger close time inside the allowed window | pass | `2026-12-14T16:37:35.222Z .. 2026-12-14T16:41:05.222Z` | `2026-12-14T16:38:08.000Z` |
 | SEP-41 transfer event on the quoted asset contract | pass | `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` | `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` |
 | Transfer recipient is the quoted pay-to address | pass | `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX` | `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX` |
 | Transferred amount is at least the quoted price | pass | `>= 1000000 base units` | `1000000 base units` |
 
-Evidence read from the chain: tx `9fc39e20941ceb300ebf025dda7a9b11006152546c81c0228f05d0ecb18624fa`, ledger 6248470, closed 2026-12-14T16:33:23.000Z, payer `GBNUYPGKEZCWU7SK2DBZ7XHQM56VHT6KGE7CGP7VNXR4UBUNKGTUJING` → pay-to `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX`, matched transfer 1000000 base units of `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` (event transfers: 1).
+Evidence read from the chain: tx `a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549`, ledger 6248527, closed 2026-12-14T16:38:08.000Z, payer `GBNUYPGKEZCWU7SK2DBZ7XHQM56VHT6KGE7CGP7VNXR4UBUNKGTUJING` → pay-to `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX`, matched transfer 1000000 base units of `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` (event transfers: 1).
 
-### `/api/premium/signal` — `2d75f690c7caa7c42f9d1047fb3050eee55dc318f235c60327a0d49334aeb1f4`
+### `/api/premium/signal` — `08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee`
 
-Signature: **valid** (Ed25519, signer `GCZUNLJ5DMWWBXDTDRMLDPBRFLOW7VMZWDMDVQA7A2HZSXYH4EY523O6`, trusted: true). Canonical hash: **valid** (`af2d4bceb9a9d5749962642275b16aa916a746b594166df73570924bcd9d4d83`). On-chain re-check: **valid**.
+Signature: **valid** (Ed25519, signer `GCZUNLJ5DMWWBXDTDRMLDPBRFLOW7VMZWDMDVQA7A2HZSXYH4EY523O6`, trusted: true). Canonical hash: **valid** (`3f24333f8cd53bba200d20b46c98dae634b5440f7632d03e2e26d8c3aa78e3cd`). On-chain re-check: **valid**.
 
 | Check | Result | Expected | Observed |
 |---|---|---|---|
 | Transaction exists and succeeded on chain | pass | `SUCCESS` | `SUCCESS` |
-| Ledger close time inside the allowed window | pass | `2026-12-14T16:32:56.308Z .. 2026-12-14T16:36:26.308Z` | `2026-12-14T16:33:28.000Z` |
+| Ledger close time inside the allowed window | pass | `2026-12-14T16:37:40.368Z .. 2026-12-14T16:41:10.368Z` | `2026-12-14T16:38:13.000Z` |
 | SEP-41 transfer event on the quoted asset contract | pass | `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` | `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` |
 | Transfer recipient is the quoted pay-to address | pass | `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX` | `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX` |
 | Transferred amount is at least the quoted price | pass | `>= 2500000 base units` | `2500000 base units` |
 
-Evidence read from the chain: tx `2d75f690c7caa7c42f9d1047fb3050eee55dc318f235c60327a0d49334aeb1f4`, ledger 6248471, closed 2026-12-14T16:33:28.000Z, payer `GBNUYPGKEZCWU7SK2DBZ7XHQM56VHT6KGE7CGP7VNXR4UBUNKGTUJING` → pay-to `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX`, matched transfer 2500000 base units of `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` (event transfers: 1).
+Evidence read from the chain: tx `08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee`, ledger 6248528, closed 2026-12-14T16:38:13.000Z, payer `GBNUYPGKEZCWU7SK2DBZ7XHQM56VHT6KGE7CGP7VNXR4UBUNKGTUJING` → pay-to `GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX`, matched transfer 2500000 base units of `CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE` (event transfers: 1).
 
 
 The rendered verify page (`GET /verify?receipt=…`) was fetched for each receipt and contained `VALID RECEIPT`.
@@ -75,7 +75,7 @@ Presenting the first transaction hash again with a fresh challenge returned HTTP
 
 - `GET /api/receipts`: 2 receipts; both receipts from this run are present.
 - `GET /api/receipts/summary`: 2 receipts; 2 × TUSDC = 0.35 TUSDC (3500000 base units).
-- `GET /api/receipts/e415f57a818a74d322838bc10bcf0236e1abeab11d1cd078b48a430b5bf59bd7`: returned the first record.
+- `GET /api/receipts/b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf`: returned the first record.
 - `GET /api/receipts.csv`: 2 data rows; header:
   `receipt_id,tx_hash,ledger,closed_at,issued_at,payer,pay_to,asset_code,asset_contract,amount_base_units,amount_display,price_quoted_base_units,endpoint,request_id,signer,signature`
 - `getTransaction` on the RPC independently returned `SUCCESS` for both hashes.
@@ -88,10 +88,10 @@ Presenting the first transaction hash again with a fresh challenge returned HTTP
     "version": 1,
     "type": "x402-payment-receipt",
     "network": "stellar-testnet",
-    "issuedAt": "2026-12-14T16:33:25.318Z",
-    "txHash": "9fc39e20941ceb300ebf025dda7a9b11006152546c81c0228f05d0ecb18624fa",
-    "ledger": 6248470,
-    "closedAt": "2026-12-14T16:33:23.000Z",
+    "issuedAt": "2026-12-14T16:38:09.480Z",
+    "txHash": "a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549",
+    "ledger": 6248527,
+    "closedAt": "2026-12-14T16:38:08.000Z",
     "payer": "GBNUYPGKEZCWU7SK2DBZ7XHQM56VHT6KGE7CGP7VNXR4UBUNKGTUJING",
     "payTo": "GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX",
     "assetContractId": "CD5DOWYIXV2UW7ZIWL6MH4PB47GXCG5KIL6LIHDQSTN76KALORP5YPYE",
@@ -102,10 +102,10 @@ Presenting the first transaction hash again with a fresh challenge returned HTTP
     "amountDisplay": "0.1",
     "priceQuoted": "1000000",
     "endpoint": "GET /api/quote",
-    "requestId": "ch_412b1731-088c-4e2c-a499-1f3621d25fc5",
+    "requestId": "ch_e9b199e0-4252-4444-a466-cf84196bee08",
     "window": {
-      "start": "2026-12-14T16:32:49.768Z",
-      "end": "2026-12-14T16:36:19.768Z"
+      "start": "2026-12-14T16:37:35.222Z",
+      "end": "2026-12-14T16:41:05.222Z"
     },
     "evidence": {
       "transfers": [
@@ -118,12 +118,12 @@ Presenting the first transaction hash again with a fresh challenge returned HTTP
       ]
     }
   },
-  "payloadHash": "e415f57a818a74d322838bc10bcf0236e1abeab11d1cd078b48a430b5bf59bd7",
+  "payloadHash": "b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf",
   "canonicalization": "json-sorted-keys-v1",
   "signature": {
     "algorithm": "ed25519",
     "publicKey": "GCZUNLJ5DMWWBXDTDRMLDPBRFLOW7VMZWDMDVQA7A2HZSXYH4EY523O6",
-    "value": "QQxddxyr/5rHNH91V49zM92VpSIUKY5enFxYQgeCUBqBsv0sza42GQqgxu5J7uGSXMJpZGtUsjoctg3tK6EyDg=="
+    "value": "48lzFF+FdRIuoDsaodag/PBSN3tjcIWywPX9BhfROb9SAixqlWcZ+GHX88nVo/FskjuERBAuxrhm54aKvvNtCw=="
   }
 }
 ```
