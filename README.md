@@ -264,15 +264,16 @@ the replay rejections, and ledger/CSV totals.
 
 | Asset | Resource | Price | Transaction | Ledger | Receipt id |
 |---|---|---|---|---|---|
-| TUSDC | `GET /api/quote` | 0.10 TUSDC | [`c00a4fde4e74b505fab121e98aa90d080d09ddd911f53498b1d966819f5dfb9c`](https://stellar.expert/explorer/testnet/tx/c00a4fde4e74b505fab121e98aa90d080d09ddd911f53498b1d966819f5dfb9c) | 6248854 | `6b1bbbe36ff389085b79de5ba51fa7a846ec96b885121aab855a3d12637217c8` |
-| TUSDC | `GET /api/premium/signal` | 0.25 TUSDC | [`c357bab5e697b542059697f8788d17b0953cd0417551eee6e06d51c94b07a78b`](https://stellar.expert/explorer/testnet/tx/c357bab5e697b542059697f8788d17b0953cd0417551eee6e06d51c94b07a78b) | 6248855 | `4c28941455514061a41de00bc848ab3815082a1ad87ebd575c4d415a298376af` |
-| XLM | `GET /api/quote` | 0.50 XLM | [`0486c185e62c3adbdbe375e1303ef94bca203a68505446560bab107f1f8ce83f`](https://stellar.expert/explorer/testnet/tx/0486c185e62c3adbdbe375e1303ef94bca203a68505446560bab107f1f8ce83f) | 6248856 | `dedda69456f7e22c037143215909e4f057a3f48b1e1b8f82fd6d9de8e5d126ef` |
-| XLM | `GET /api/premium/signal` | 1.25 XLM | [`215605dc3c95d54948d487637acb018527fdce1e72024138748539d4e50c53d6`](https://stellar.expert/explorer/testnet/tx/215605dc3c95d54948d487637acb018527fdce1e72024138748539d4e50c53d6) | 6248857 | `9bd5d2473fe4dd52a5b7c5a695371eef8b915176de4689af26580e123d35a525` |
-| USDC | `GET /api/quote` | 0.10 USDC | [`83784a64d0ae74fd5c26cfd2073600e59a58d7a432a05db2cc37d92188f7097f`](https://stellar.expert/explorer/testnet/tx/83784a64d0ae74fd5c26cfd2073600e59a58d7a432a05db2cc37d92188f7097f) | 6248859 | `ddbdf3fec8d10b271721e9034eada72ba8172e817deb95915c1c45a507a98b8c` |
-| USDC | `GET /api/premium/signal` | 0.25 USDC | [`570d1091ca7b39e4b732c4ef39b860963bfba74f9fe4f9b9ef02406df1013082`](https://stellar.expert/explorer/testnet/tx/570d1091ca7b39e4b732c4ef39b860963bfba74f9fe4f9b9ef02406df1013082) | 6248860 | `47740b69301bd1a00c6205657a4369633ff1b9cba84aa86741dbfbcb24babee5` |
+| TUSDC | `GET /api/quote` | 0.1 TUSDC | [`f2c9f4741c32c6e83605157216640408f7ad40163f327be49d7e7c740e9a983c`](https://stellar.expert/explorer/testnet/tx/f2c9f4741c32c6e83605157216640408f7ad40163f327be49d7e7c740e9a983c) | 6249117 | `bfd5972f78c8031228f50ad58e4b51630ef0dc9dbd3bb10669211d595b3b2328` |
+| TUSDC | `GET /api/premium/signal` | 0.25 TUSDC | [`3a46cfc3f9bbedeabeb7d7089edee8a28b678d8feff3b659689deb48c8882d5b`](https://stellar.expert/explorer/testnet/tx/3a46cfc3f9bbedeabeb7d7089edee8a28b678d8feff3b659689deb48c8882d5b) | 6249118 | `1bd6a76b162571fc111e53eb8d1be976ce2c770ccbe61cf12c59cbe5cfe9ae98` |
+| XLM | `GET /api/quote` | 0.5 XLM | [`4f545cf4ac65390f8f8ec3cdc8fee37cc1a0995134258801ec6d1ceda16b1f87`](https://stellar.expert/explorer/testnet/tx/4f545cf4ac65390f8f8ec3cdc8fee37cc1a0995134258801ec6d1ceda16b1f87) | 6249119 | `d3c40a314224f9f3f2dd708df958a9bbe2e90deedf6632368b0ccc4c25bfb164` |
+| XLM | `GET /api/premium/signal` | 1.25 XLM | [`45c7c233298cfa153c190f2b54b6675a6d89eab07bc0c6e9a3ce8648cbe8fed0`](https://stellar.expert/explorer/testnet/tx/45c7c233298cfa153c190f2b54b6675a6d89eab07bc0c6e9a3ce8648cbe8fed0) | 6249120 | `005996968fc543979f956203f54319ea951050c88263f66be3c973a4cb318bac` |
+| USDC | `GET /api/quote` | 0.1 USDC | [`7938d0240853d538990039d1e3559812cf17506def02f081f8d8ef68641a8715`](https://stellar.expert/explorer/testnet/tx/7938d0240853d538990039d1e3559812cf17506def02f081f8d8ef68641a8715) | 6249122 | `6aca4ae95290029ad4ed4f65c3f5de917f4c7741b92a9fd0dc3ce276c584b7bb` |
+| USDC | `GET /api/premium/signal` | 0.25 USDC | [`88632883d050877c4a6e9d7c1e791426a1ffa85ac45823a1723d2dd0ec6f7735`](https://stellar.expert/explorer/testnet/tx/88632883d050877c4a6e9d7c1e791426a1ffa85ac45823a1723d2dd0ec6f7735) | 6249123 | `e597c2dcc90c1bd3eedc45ff6240f8993a675ca39c092d6669d31b85d499cfce` |
+
 The full receipt objects, ledger totals and check tables are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md). USDC for the run was
-acquired on the Stellar DEX: 5 XLM → 23.29 USDC in
-[`9751c68a17134334835851678e8d25abdaa6f6b731763c7764c0ec4fab540b2f`](https://stellar.expert/explorer/testnet/tx/9751c68a17134334835851678e8d25abdaa6f6b731763c7764c0ec4fab540b2f).
+acquired on the Stellar DEX: 5 XLM → 11.81 USDC in
+[`3a39a8b77955925cf6f710f39e0f5081ad88e41c98a11c11424f4383acc261e6`](https://stellar.expert/explorer/testnet/tx/3a39a8b77955925cf6f710f39e0f5081ad88e41c98a11c11424f4383acc261e6).
 
 ### Demo UI
 
@@ -284,7 +285,7 @@ acquired on the Stellar DEX: 5 XLM → 23.29 USDC in
 
 ![The verify page reporting VALID RECEIPT for a USDC payment](docs/img/verify-valid.png)
 
-> [!image-note] Source: `/verify?receipt=…` for the 0.10 USDC payment, Stellar testnet, captured 2026-12-14. The page recomputes the canonical hash, checks the Ed25519 signature, re-reads the transaction and shows all five on-chain checks plus the matched transfer. One look: the receipt is valid, signed by the trusted seller key, and backed by `83784a64…` on testnet.
+> [!image-note] Source: `/verify?receipt=…` for the 0.10 USDC payment, Stellar testnet, captured 2026-12-14. The page recomputes the canonical hash, checks the Ed25519 signature, re-reads the transaction and shows all five on-chain checks plus the matched transfer. One look: the receipt is valid, signed by the trusted seller key, and backed by `7938d024…` on testnet.
 
 ### Why the base demo asset is TUSDC (and what a judge can check)
 

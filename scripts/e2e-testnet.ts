@@ -52,22 +52,42 @@ import {
 const ROOT = resolve(import.meta.dirname, '..');
 const DOCS = resolve(ROOT, 'docs');
 const EXPLORER = 'https://stellar.expert/explorer/testnet';
-const PREVIOUS_RUNS = [
+interface PreviousRun {
+  label: string;
+  notes?: string;
+  rows: Array<[asset: string, path: string, tx: string, ledger: number, receipt: string]>;
+}
+
+const PREVIOUS_RUNS: PreviousRun[] = [
+  {
+    label: 'three-asset run (commit 2af286a)',
+    notes:
+      'USDC for this run was bought on the Stellar DEX: 5 XLM -> 23.29 USDC in ' +
+      '`9751c68a17134334835851678e8d25abdaa6f6b731763c7764c0ec4fab540b2f` (ledger 6248853).',
+    rows: [
+      ['TUSDC', '/api/quote', 'c00a4fde4e74b505fab121e98aa90d080d09ddd911f53498b1d966819f5dfb9c', 6248854, '6b1bbbe36ff389085b79de5ba51fa7a846ec96b885121aab855a3d12637217c8'],
+      ['TUSDC', '/api/premium/signal', 'c357bab5e697b542059697f8788d17b0953cd0417551eee6e06d51c94b07a78b', 6248855, '4c28941455514061a41de00bc848ab3815082a1ad87ebd575c4d415a298376af'],
+      ['XLM', '/api/quote', '0486c185e62c3adbdbe375e1303ef94bca203a68505446560bab107f1f8ce83f', 6248856, 'dedda69456f7e22c037143215909e4f057a3f48b1e1b8f82fd6d9de8e5d126ef'],
+      ['XLM', '/api/premium/signal', '215605dc3c95d54948d487637acb018527fdce1e72024138748539d4e50c53d6', 6248857, '9bd5d2473fe4dd52a5b7c5a695371eef8b915176de4689af26580e123d35a525'],
+      ['USDC', '/api/quote', '83784a64d0ae74fd5c26cfd2073600e59a58d7a432a05db2cc37d92188f7097f', 6248859, 'ddbdf3fec8d10b271721e9034eada72ba8172e817deb95915c1c45a507a98b8c'],
+      ['USDC', '/api/premium/signal', '570d1091ca7b39e4b732c4ef39b860963bfba74f9fe4f9b9ef02406df1013082', 6248860, '47740b69301bd1a00c6205657a4369633ff1b9cba84aa86741dbfbcb24babee5'],
+    ],
+  },
   {
     label: 'day-1 run, TUSDC (commit 3617a0f)',
     rows: [
-      ['/api/quote', '2ef95cbaf225cd445ec07e017fb4faf709f7b569281e0f0280ea04f612477fe8', 6248522, 'f566d6b1feee72750f7894b252efcbc24ff7c1b0b8cabf9fef18aaea39847829'],
-      ['/api/premium/signal', '31a570115c24ad20354cf981d133b6ef85939480e1430ca48db535e1050c1e50', 6248523, 'bb07419edbcf14e97d87ef537630eb79dc06aac725289dd56d61f8a349867971'],
+      ['TUSDC', '/api/quote', '2ef95cbaf225cd445ec07e017fb4faf709f7b569281e0f0280ea04f612477fe8', 6248522, 'f566d6b1feee72750f7894b252efcbc24ff7c1b0b8cabf9fef18aaea39847829'],
+      ['TUSDC', '/api/premium/signal', '31a570115c24ad20354cf981d133b6ef85939480e1430ca48db535e1050c1e50', 6248523, 'bb07419edbcf14e97d87ef537630eb79dc06aac725289dd56d61f8a349867971'],
     ],
   },
   {
     label: 'earlier TUSDC run (commit 07af7ee)',
     rows: [
-      ['/api/quote', 'a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549', 6248527, 'b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf'],
-      ['/api/premium/signal', '08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee', 6248528, '3f24333f8cd53bba200d20b46c98dae634b5440f7632d03e2e26d8c3aa78e3cd'],
+      ['TUSDC', '/api/quote', 'a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549', 6248527, 'b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf'],
+      ['TUSDC', '/api/premium/signal', '08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee', 6248528, '3f24333f8cd53bba200d20b46c98dae634b5440f7632d03e2e26d8c3aa78e3cd'],
     ],
   },
-] as const;
+];
 
 loadConfigFromEnvFile();
 
@@ -488,9 +508,14 @@ The rendered verify page (\`GET /verify?receipt=…\`) was fetched for this rece
 
   const earlierRuns = PREVIOUS_RUNS.map(
     (run) =>
-      `**${run.label}**\n\n| Resource | Transaction | Ledger | Receipt id |\n|---|---|---|---|\n` +
+      `**${run.label}**\n\n` +
+      (run.notes ? `${run.notes}\n\n` : '') +
+      `| Asset | Resource | Transaction | Ledger | Receipt id |\n|---|---|---|---|---|\n` +
       run.rows
-        .map(([path, tx, ledger, receipt]) => `| \`${path}\` | [\`${tx}\`](${explorerTx(tx)}) | ${ledger} | \`${receipt}\` |`)
+        .map(
+          ([asset, path, tx, ledger, receipt]) =>
+            `| ${asset} | \`${path}\` | [\`${tx}\`](${explorerTx(tx)}) | ${ledger} | \`${receipt}\` |`,
+        )
         .join('\n'),
   ).join('\n\n');
 
