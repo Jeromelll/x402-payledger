@@ -284,7 +284,7 @@ faucet: the payer sells testnet XLM for USDC with a Stellar DEX path payment (do
 reCAPTCHA-protected web app, and Circle's faucet API (`POST https://api.circle.com/v1/faucet/drips`) returns
 `401 {"message":"Invalid credentials."}` without an account API key, so neither is a programmatic route. A judge
 can check the DEX route themselves: run `npm run acquire:usdc`, or inspect the swap transaction above on
-stellar.expert and see XLM paid for USDC issued by `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`: Circle's public testnet issuer.
+stellar.expert and see XLM paid for USDC issued by `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Circle's public testnet issuer).
 
 ## Repository layout
 
