@@ -286,7 +286,7 @@ export function createApp(opts: CreateAppOptions): Express {
   return app;
 }
 
-async function main(): Promise<void> {
+export async function startServer(): Promise<void> {
   let config: AppConfig;
   try {
     config = loadConfigFromEnvFile();
@@ -327,7 +327,7 @@ async function main(): Promise<void> {
 
 const isEntrypoint = process.argv[1] ? import.meta.url === pathToFileURL(process.argv[1]).href : false;
 if (isEntrypoint) {
-  main().catch((err) => {
+  startServer().catch((err) => {
     console.error(err);
     process.exit(1);
   });

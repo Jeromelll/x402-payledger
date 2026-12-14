@@ -15,6 +15,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { Asset, Keypair, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
 import {
   DEFAULT_TESTNET_RPC_URL,
@@ -61,7 +62,7 @@ async function fund(pub: string): Promise<void> {
   throw new Error(`account ${pub} did not appear after friendbot funding`);
 }
 
-async function main(): Promise<void> {
+export async function setupTestnet(): Promise<void> {
   const issuerKp = keypairFromEnv('ISSUER_SECRET');
   const sellerKp = keypairFromEnv('SELLER_SECRET');
   const payerKp = keypairFromEnv('PAYER_SECRET');
@@ -169,7 +170,10 @@ async function main(): Promise<void> {
   console.log('\nnext: npm run demo  — then open http://localhost:4021');
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isEntrypoint = process.argv[1] ? import.meta.url === pathToFileURL(process.argv[1]).href : false;
+if (isEntrypoint) {
+  setupTestnet().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

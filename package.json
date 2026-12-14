@@ -11,9 +11,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
+    "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest run",
     "setup:testnet": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/setup-testnet.ts",
-    "demo": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx src/demo/server.ts",
+    "demo": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/demo.ts",
     "e2e": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/e2e-testnet.ts",
     "capture:fixtures": "tsx scripts/capture-fixtures.ts"
   },
