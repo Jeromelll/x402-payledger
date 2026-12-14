@@ -13,6 +13,15 @@ The judged, ready-to-read package is in [`docs/SUBMISSION.md`](docs/SUBMISSION.m
 self-issued testnet asset (`TUSDC`), **native XLM**, and **Circle's testnet USDC** acquired through the Stellar
 DEX (real transactions for all three, see [Evidence](#evidence)).
 
+### What a seller can do today (and what is not built)
+
+Today a seller can price a route with a `402` challenge, verify the SEP-41 transfer on-chain before serving, issue
+an Ed25519-signed canonical receipt, and reconcile every verified payment through a SQLite ledger with filters,
+totals and CSV export, all in one Node process. Explicitly **not built**: no buyer wallet or checkout UI (the
+browser demo pays with a throwaway testnet payer from `.env`; real buyers pay with their own Stellar wallet), no
+shared or multi-process challenge store (open quotes live in one process's memory), and no mainnet support
+(non-testnet configuration is rejected at startup).
+
 ## What is in the box
 
 | Piece | What it does |
