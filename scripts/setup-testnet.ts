@@ -65,7 +65,10 @@ async function main(): Promise<void> {
   const issuerKp = keypairFromEnv('ISSUER_SECRET');
   const sellerKp = keypairFromEnv('SELLER_SECRET');
   const payerKp = keypairFromEnv('PAYER_SECRET');
-  const receiptSeed = process.env.PAYLEDGER_RECEIPT_SEED?.trim() || Keypair.random().rawSecretKey().toString('hex');
+  const existingSeed = process.env.PAYLEDGER_RECEIPT_SEED?.trim() ?? '';
+  const receiptSeed = /^[0-9a-fA-F]{64}$/.test(existingSeed)
+    ? existingSeed.toLowerCase()
+    : Buffer.from(Keypair.random().rawSecretKey()).toString('hex');
 
   const assetCode = process.env.PAYLEDGER_ASSET_CODE?.trim() || 'TUSDC';
   const asset = new Asset(assetCode, issuerKp.publicKey());
