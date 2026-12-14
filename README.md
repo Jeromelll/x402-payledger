@@ -123,6 +123,8 @@ Open **http://localhost:4021**.
 5. Optional: click **Download CSV** or open `http://localhost:4021/api/receipts/summary`.
 6. Optional automated proof in another terminal: `npm run e2e` (uses the same `.env`, pays for both resources,
    verifies the receipts, checks replay rejection and the ledger API, rewrites `docs/EVIDENCE.md`).
+7. A captured transcript of exactly these steps from a clean clone, with commands and observed output, is in
+   [`docs/VERIFY.md`](docs/VERIFY.md).
 
 Equivalent without the button, from a terminal (server running in another terminal):
 
