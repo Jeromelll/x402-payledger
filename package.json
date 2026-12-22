@@ -16,7 +16,9 @@
     "demo": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/demo.ts",
     "e2e": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/e2e-testnet.ts",
     "capture:fixtures": "tsx scripts/capture-fixtures.ts",
-    "acquire:usdc": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/acquire-usdc.ts"
+    "acquire:usdc": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/acquire-usdc.ts",
+    "verify:evidence": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/reverify-evidence.ts",
+    "capture:horizon-fixtures": "tsx scripts/capture-horizon-fixtures.ts"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",

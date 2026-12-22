@@ -1,6 +1,7 @@
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
 import { loadEnvFile, requireEnv, optionalEnv } from './env.js';
 import {
+  DEFAULT_TESTNET_HORIZON_URL,
   DEFAULT_TESTNET_RPC_URL,
   NETWORK,
   resolveAsset,
@@ -12,6 +13,7 @@ import { loadSigner } from './receipt/receipt.js';
 export interface AppConfig {
   network: typeof NETWORK;
   rpcUrl: string;
+  horizonUrl: string;
   payTo: string;
   asset: AssetRef;
   /** Classic asset label: "CODE:ISSUER", or "native" for XLM. */
@@ -56,11 +58,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const priceRaw = optionalEnv('PAYLEDGER_PRICE') ?? '0.10';
   const port = Number(optionalEnv('PORT') ?? '4021');
   if (!Number.isInteger(port) || port <= 0) throw new Error(`invalid PORT: ${env.PORT}`);
+  const horizonRaw = (optionalEnv('STELLAR_HORIZON_URL') ?? DEFAULT_TESTNET_HORIZON_URL).replace(/\/+$/, '');
+  if (!/testnet/i.test(horizonRaw)) throw new Error(`refusing a non-testnet Horizon endpoint: ${horizonRaw}`);
   const timeout = Number(optionalEnv('PAYLEDGER_MAX_TIMEOUT_SECONDS') ?? '180');
   if (!Number.isFinite(timeout) || timeout <= 0) throw new Error('invalid PAYLEDGER_MAX_TIMEOUT_SECONDS');
   return {
     network: NETWORK,
     rpcUrl: optionalEnv('STELLAR_RPC_URL') ?? DEFAULT_TESTNET_RPC_URL,
+    horizonUrl: horizonRaw,
     payTo,
     asset,
     assetLabel: assetLabelFor(asset),

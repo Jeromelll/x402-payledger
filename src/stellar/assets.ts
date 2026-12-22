@@ -4,6 +4,7 @@ import { Asset, Networks, StrKey } from '@stellar/stellar-sdk';
 export const NETWORK = 'stellar-testnet' as const;
 export const NETWORK_PASSPHRASE = Networks.TESTNET;
 export const DEFAULT_TESTNET_RPC_URL = 'https://soroban-testnet.stellar.org';
+export const DEFAULT_TESTNET_HORIZON_URL = 'https://horizon-testnet.stellar.org';
 
 /**
  * Circle's public testnet USDC issuer. This is a public account id (G...), not

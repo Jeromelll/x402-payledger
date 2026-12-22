@@ -126,7 +126,7 @@ one on-chain payment backs exactly one receipt.
 - `GET /api/receipts?asset=USDC`: 2 receipts (asset filter works across assets).
 - `GET /api/receipts.csv`: 6 data rows; header:
   `receipt_id,tx_hash,ledger,closed_at,issued_at,payer,pay_to,asset_code,asset_contract,amount_base_units,amount_display,price_quoted_base_units,endpoint,request_id,signer,signature`
-- `getTransaction` on the RPC independently returned `SUCCESS` for every transaction above.
+- At capture time (2026-12-14), `getTransaction` on the RPC independently returned `SUCCESS` for every transaction above. Those ledgers are now outside the testnet RPC retention window; see the 2026-12-22 re-verification below.
 
 ## Full receipts
 
@@ -303,6 +303,105 @@ USDC for this run was bought on the Stellar DEX: 5 XLM -> 23.29 USDC in `9751c68
 | TUSDC | `/api/quote` | [`a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549`](https://stellar.expert/explorer/testnet/tx/a993ee62129b30e1e28ab0429c14c677f1d52dd292e41b2c6afbf83dc922b549) | 6248527 | `b43a711f19a744cee738ab2873aee232d5c84f29d2fff12bcf51e534a1c959cf` |
 | TUSDC | `/api/premium/signal` | [`08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee`](https://stellar.expert/explorer/testnet/tx/08e118a4b1bc0fe49faaf12338fdef0ef3499817bf233c7a40b2845ab8f58fee) | 6248528 | `3f24333f8cd53bba200d20b46c98dae634b5440f7632d03e2e26d8c3aa78e3cd` |
 
+## Live re-verification after RPC retention (2026-12-22)
+
+Stellar testnet Soroban RPC (`https://soroban-testnet.stellar.org`) retains only 120,960 ledgers (about 7 days).
+On 2026-12-22 its `oldestLedger` was 6263271, while these six payments are in ledgers 6249117–6249123, so RPC
+`getTransaction` returned `NOT_FOUND` for every one of them. Horizon (`https://horizon-testnet.stellar.org`) still
+returns all six transactions with `successful: true` and the same `created_at`/`ledger`, plus
+`account_debited`/`account_credited` effects for the asset and amount.
+
+### Reproduction before the fix
+
+A one-off script run from the repo root on 2026-12-22 called `verifyReceiptInput` and `verifyPayment` with
+`createRpcReader('https://soroban-testnet.stellar.org')` on the receipts embedded below:
+
+```sh
+$ npx tsx /tmp/payledger-repro.mts
+```
+
+It returned `tx_not_found` for every embedded receipt and for the direct `verifyPayment` call:
+
+```json
+{
+  "txHash": "f2c9f4741c32c6e83605157216640408f7ad40163f327be49d7e7c740e9a983c",
+  "asset": "TUSDC",
+  "valid": false,
+  "code": "tx_not_found",
+  "detail": "transaction f2c9f4741c32c6e83605157216640408f7ad40163f327be49d7e7c740e9a983c not found on chain",
+  "checks": [
+    { "id": "tx_status", "label": "Transaction exists and succeeded on chain", "ok": false, "expected": "SUCCESS", "actual": "NOT_FOUND" }
+  ],
+  "errors": ["on-chain check failed: tx_not_found (transaction f2c9f4741c32c6e83605157216640408f7ad40163f327be49d7e7c740e9a983c not found on chain)"]
+}
+```
+
+The XLM receipt (`4f545cf4…`) and USDC receipt (`7938d024…`) returned the same `tx_not_found` verdict.
+
+### After the Horizon fallback fix
+
+`npm run verify:evidence` re-runs the same receipt verification used by `/api/verify` on the embedded full
+receipts and `verifyPayment` with the documented terms for every row of the payments table:
+
+```text
+RPC https://soroban-testnet.stellar.org  Horizon https://horizon-testnet.stellar.org
+parsed 6 documented payments, 3 embedded full receipts
+
+Embedded full receipts (same checks as /api/verify):
+  TUSDC tx f2c9f4741c32c6e83605157216640408f7ad40163f327be49d7e7c740e9a983c  valid=true hash=true signature=true onchain=true source=horizon
+  XLM   tx 4f545cf4ac65390f8f8ec3cdc8fee37cc1a0995134258801ec6d1ceda16b1f87  valid=true hash=true signature=true onchain=true source=horizon
+  USDC  tx 7938d0240853d538990039d1e3559812cf17506def02f081f8d8ef68641a8715  valid=true hash=true signature=true onchain=true source=horizon
+
+All documented payments (verifyPayment with documented terms):
+  TUSDC /api/quote             tx f2c9f4741c32c6e83605157216640408f7ad40163f327be49d7e7c740e9a983c  valid=true source=horizon amount=1000000 ledger=6249117 closedAt=2026-12-14T17:27:18.000Z
+  TUSDC /api/premium/signal    tx 3a46cfc3f9bbedeabeb7d7089edee8a28b678d8feff3b659689deb48c8882d5b  valid=true source=horizon amount=2500000 ledger=6249118 closedAt=2026-12-14T17:27:23.000Z
+  XLM   /api/quote             tx 4f545cf4ac65390f8f8ec3cdc8fee37cc1a0995134258801ec6d1ceda16b1f87  valid=true source=horizon amount=5000000 ledger=6249119 closedAt=2026-12-14T17:27:28.000Z
+  XLM   /api/premium/signal    tx 45c7c233298cfa153c190f2b54b6675a6d89eab07bc0c6e9a3ce8648cbe8fed0  valid=true source=horizon amount=12500000 ledger=6249120 closedAt=2026-12-14T17:27:33.000Z
+  USDC  /api/quote             tx 7938d0240853d538990039d1e3559812cf17506def02f081f8d8ef68641a8715  valid=true source=horizon amount=1000000 ledger=6249122 closedAt=2026-12-14T17:27:43.000Z
+  USDC  /api/premium/signal    tx 88632883d050877c4a6e9d7c1e791426a1ffa85ac45823a1723d2dd0ec6f7735  valid=true source=horizon amount=2500000 ledger=6249123 closedAt=2026-12-14T17:27:48.000Z
+
+All documented payments and embedded receipts re-verified.
+```
+
+Only three full signed receipt JSON bodies are embedded in this file (one per asset); the other three rows are
+documented by transaction hash, ledger, close time, price and receipt id, and are re-verified on-chain with
+`verifyPayment` using the documented terms and a ±60 s window around the documented close time. The three
+embedded receipts additionally pass canonical hash, Ed25519 signature, and receipt/chain consistency checks.
+
+The live HTTP endpoint was also checked against the TUSDC receipt (`POST /api/verify` on the real app with
+`createRpcReader`):
+
+```json
+{
+  "valid": true,
+  "receiptId": "bfd5972f78c8031228f50ad58e4b51630ef0dc9dbd3bb10669211d595b3b2328",
+  "hash": true,
+  "signature": true,
+  "onchain": {
+    "valid": true,
+    "source": "horizon",
+    "checks": ["tx_status:pass", "time_window:pass", "evidence_source:pass", "asset_contract:pass", "recipient:pass", "amount:pass"],
+    "evidence": { "ledger": 6249117, "closedAt": "2026-12-14T17:27:18.000Z", "amount": "1000000", "source": "horizon" }
+  },
+  "consistency": { "ok": true, "errors": [] },
+  "errors": []
+}
+```
+
+The rendered `GET /verify?receipt=…` page contained `VALID RECEIPT` and showed the verification source.
+
+### What the Horizon fallback proves and does not prove
+
+Horizon does not return the raw SEP-41 `ContractEvent` XDR. The fallback therefore requires two independent
+Horizon facts to agree before accepting a payment: an `invoke_host_function` operation that called the quoted SAC
+contract's `transfer(from, to, amount)`, and `account_debited`/`account_credited` effects for the same classic
+asset and amount. It reports `source: "horizon"`, adds an `evidence_source` check, and labels the asset check
+"raw SEP-41 event unavailable". It proves the transaction succeeded inside the window, invoked the quoted SAC
+contract's transfer with those arguments, and moved that asset from payer to pay-to; it does not replay the exact
+contract event topics/data/event id. Classic payments have matching effects but no SAC contract invocation and are
+rejected. RPC transport/JSON-RPC failures are not `NOT_FOUND` and do not trigger the fallback; if Horizon also has
+no such transaction the result is `tx_not_found`, and if Horizon fails the result is `rpc_error`.
+
 ## What is honest about this evidence
 
 - All payments are on testnet, from a throwaway payer key in gitignored `.env`.
@@ -314,3 +413,5 @@ USDC for this run was bought on the Stellar DEX: 5 XLM -> 23.29 USDC in `9751c68
 - The seller keeps 402 challenges in memory (single process). Restarting the server invalidates open quotes.
 - The e2e resets the local SQLite ledger before running so the totals match this document. Re-running it creates
   new testnet payments and rewrites this file.
+- Stellar testnet RPC retains only ~7 days of ledgers. Verification of these historical payments relies on the
+  Horizon fallback, which is honest about not having the raw SEP-41 contract event XDR (see above).

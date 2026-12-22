@@ -197,8 +197,15 @@ export function renderVerifyReport(report: VerifyReport): string {
       </table>`
     : '<p class="hint">No on-chain checks ran.</p>';
 
+  const sourceLabel =
+    r.onchain.source === 'horizon'
+      ? 'Horizon fallback (RPC getTransaction returned NOT_FOUND; raw SEP-41 contract event unavailable)'
+      : r.onchain.source === 'rpc'
+        ? 'Stellar RPC getTransaction'
+        : '—';
   const evidenceHtml = evidence
     ? `<dl class="facts compact">
+        <div><dt>Verification source</dt><dd>${escapeHtml(sourceLabel)}</dd></div>
         <div><dt>Transaction</dt><dd><a href="${explorerTxUrl(evidence.txHash)}" target="_blank" rel="noreferrer"><code>${escapeHtml(evidence.txHash)}</code></a></dd></div>
         <div><dt>Ledger</dt><dd><code>${escapeHtml(evidence.ledger)}</code> · closed ${escapeHtml(evidence.closedAt)}</dd></div>
         <div><dt>Payer → pay-to</dt><dd><code>${escapeHtml(evidence.payer)}</code> → <code>${escapeHtml(evidence.payTo)}</code></dd></div>

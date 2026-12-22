@@ -25,6 +25,51 @@ export interface RawEventRow {
   value?: string;
 }
 
+export type VerificationSource = 'rpc' | 'horizon';
+
+export interface HorizonOperationParameter {
+  value: string;
+  type?: string;
+}
+
+export interface HorizonOperation {
+  id?: string;
+  type: string;
+  transaction_successful?: boolean;
+  source_account?: string;
+  function?: string;
+  parameters?: HorizonOperationParameter[];
+  asset_balance_changes?: Array<Record<string, unknown>>;
+}
+
+export interface HorizonEffect {
+  id?: string;
+  type: string;
+  account?: string;
+  asset_type?: string;
+  asset_code?: string;
+  asset_issuer?: string;
+  amount?: string;
+  operation_id?: string;
+  _links?: { operation?: { href?: string } };
+}
+
+export interface HorizonTransactionRecord {
+  id?: string;
+  hash: string;
+  successful: boolean;
+  ledger: number;
+  created_at: string;
+  source_account?: string;
+}
+
+/** Raw Horizon payloads for one transaction, used only when RPC reports NOT_FOUND. */
+export interface HorizonTxEvidence {
+  transaction: HorizonTransactionRecord;
+  operations: HorizonOperation[];
+  effects: HorizonEffect[];
+}
+
 export interface ChainReader {
   getTransaction(hash: string): Promise<RawTxRecord>;
   /** Contract events emitted in [startLedger, endLedger] for one contract, all pages. */
@@ -35,6 +80,12 @@ export interface ChainReader {
     limit?: number;
     maxPages?: number;
   }): Promise<RawEventRow[]>;
+  /**
+   * Horizon fallback, consulted only when RPC getTransaction returns NOT_FOUND.
+   * Returns null when Horizon has no such transaction (definitive not found);
+   * throws on transport/HTTP/parse failures so they are not mistaken for NOT_FOUND.
+   */
+  getHorizonTransaction?(hash: string): Promise<HorizonTxEvidence | null>;
 }
 
 /** A contract event pulled out of a transaction, normalized across RPC shapes. */
@@ -53,6 +104,10 @@ export interface ChainTx {
   closedAt: Date | null;
   sourceAccount?: string;
   events: ChainEvent[];
+  /** Where the transaction facts came from. */
+  source: VerificationSource;
+  /** Present only for the Horizon fallback path. */
+  horizon?: HorizonTxEvidence;
 }
 
 export type FailureCode =
@@ -94,6 +149,8 @@ export interface PaymentEvidence {
   /** Total of qualifying transfers, base units as a decimal string. */
   amount: string;
   transfers: MatchedTransfer[];
+  /** RPC getTransaction, or Horizon fallback when RPC had aged out the tx. */
+  source: VerificationSource;
 }
 
 export interface PaymentRequest {
@@ -111,5 +168,5 @@ export interface PaymentRequest {
 }
 
 export type VerifyResult =
-  | { valid: true; checks: Check[]; evidence: PaymentEvidence }
-  | { valid: false; code: FailureCode; detail: string; checks: Check[] };
+  | { valid: true; source: VerificationSource; checks: Check[]; evidence: PaymentEvidence }
+  | { valid: false; source?: VerificationSource; code: FailureCode; detail: string; checks: Check[] };

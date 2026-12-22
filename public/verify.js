@@ -97,6 +97,12 @@
       function fact(label, node) {
         dl.appendChild(el('div', null, [el('dt', { text: label }), el('dd', null, [node])]));
       }
+      var sourceLabel = r.onchain.source === 'horizon'
+        ? 'Horizon fallback (RPC getTransaction returned NOT_FOUND; raw SEP-41 contract event unavailable)'
+        : r.onchain.source === 'rpc'
+          ? 'Stellar RPC getTransaction'
+          : '—';
+      fact('Verification source', el('span', { text: sourceLabel }));
       fact('Transaction', el('a', { href: cfg.explorer + '/tx/' + ev.txHash, target: '_blank', rel: 'noreferrer' }, [el('code', { text: ev.txHash })]));
       fact('Ledger', el('span', null, [el('code', { text: String(ev.ledger) }), document.createTextNode(' · closed ' + ev.closedAt)]));
       fact('Payer → pay-to', el('span', null, [el('code', { text: ev.payer }), document.createTextNode(' → '), el('code', { text: ev.payTo })]));

@@ -12,7 +12,14 @@ network.
 | `transfer-005.json` | same shape, 0.05 TUSDC (underpayment case) |
 | `transfer-010-events.json` | `getEvents` result for the ledger of `transfer-010` (fallback path) |
 | `no-transfer.json` | a successful classic XLM payment: emits a native-asset `transfer` event, not our asset |
+| `horizon/<name>-transaction.json` | Horizon transaction record for each case (status, ledger, `created_at`) |
+| `horizon/<name>-operations.json` | Horizon operations for each case (`invoke_host_function` parameters or classic `payment`) |
+| `horizon/<name>-effects.json` | Horizon effects for each case (`account_debited` / `account_credited` with asset and amount) |
 | `manifest.json` | hashes, ledger numbers and addresses for the above |
+
+The Horizon payloads were captured on 2026-12-22 with `npm run capture:horizon-fixtures`
+(`scripts/capture-horizon-fixtures.ts`) for the same four transactions after they aged out
+of the testnet RPC retention window. Tests replay them through the Horizon fallback path.
 
 The asset is `TUSDC`, a throwaway testnet asset issued by the setup script. The
 verifier is asset-agnostic: point `PAYLEDGER_ASSET_CODE=USDC` and

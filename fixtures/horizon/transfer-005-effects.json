@@ -1,0 +1,63 @@
+{
+  "_links": {
+    "self": {
+      "href": "https://horizon-testnet.stellar.org/transactions/02f0b8dc8a074e795a29b545ef697af9545ce4aa9f204b645998adabbc51679f/effects?cursor=&limit=200&order=asc"
+    },
+    "next": {
+      "href": "https://horizon-testnet.stellar.org/transactions/02f0b8dc8a074e795a29b545ef697af9545ce4aa9f204b645998adabbc51679f/effects?cursor=26836536213475329-2&limit=200&order=asc"
+    },
+    "prev": {
+      "href": "https://horizon-testnet.stellar.org/transactions/02f0b8dc8a074e795a29b545ef697af9545ce4aa9f204b645998adabbc51679f/effects?cursor=26836536213475329-1&limit=200&order=desc"
+    }
+  },
+  "_embedded": {
+    "records": [
+      {
+        "_links": {
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/26836536213475329"
+          },
+          "succeeds": {
+            "href": "https://horizon-testnet.stellar.org/effects?order=desc&cursor=26836536213475329-1"
+          },
+          "precedes": {
+            "href": "https://horizon-testnet.stellar.org/effects?order=asc&cursor=26836536213475329-1"
+          }
+        },
+        "id": "0026836536213475329-0000000001",
+        "paging_token": "26836536213475329-1",
+        "account": "GBNUYPGKEZCWU7SK2DBZ7XHQM56VHT6KGE7CGP7VNXR4UBUNKGTUJING",
+        "type": "account_debited",
+        "type_i": 3,
+        "created_at": "2026-12-14T16:24:53Z",
+        "asset_type": "credit_alphanum12",
+        "asset_code": "TUSDC",
+        "asset_issuer": "GCSZCVY3BH6AVJV4DDQO7OZIHY2QOERRNQIMJ6C7VUL3CG4R3YYPRPCY",
+        "amount": "0.0500000"
+      },
+      {
+        "_links": {
+          "operation": {
+            "href": "https://horizon-testnet.stellar.org/operations/26836536213475329"
+          },
+          "succeeds": {
+            "href": "https://horizon-testnet.stellar.org/effects?order=desc&cursor=26836536213475329-2"
+          },
+          "precedes": {
+            "href": "https://horizon-testnet.stellar.org/effects?order=asc&cursor=26836536213475329-2"
+          }
+        },
+        "id": "0026836536213475329-0000000002",
+        "paging_token": "26836536213475329-2",
+        "account": "GBHTFVMXBJKMEFMANNHHQAD6322W3UDGKBLHXM56NTVCQNLBD7RB2KDX",
+        "type": "account_credited",
+        "type_i": 2,
+        "created_at": "2026-12-14T16:24:53Z",
+        "asset_type": "credit_alphanum12",
+        "asset_code": "TUSDC",
+        "asset_issuer": "GCSZCVY3BH6AVJV4DDQO7OZIHY2QOERRNQIMJ6C7VUL3CG4R3YYPRPCY",
+        "amount": "0.0500000"
+      }
+    ]
+  }
+}

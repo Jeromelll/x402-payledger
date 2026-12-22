@@ -14,6 +14,7 @@ export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   return {
     network: 'stellar-testnet',
     rpcUrl: 'https://soroban-testnet.stellar.org',
+    horizonUrl: 'https://horizon-testnet.stellar.org',
     payTo: m.payTo,
     asset: m.asset,
     assetLabel: `${m.asset.code}:${m.asset.issuer}`,

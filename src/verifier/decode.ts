@@ -54,6 +54,11 @@ export function decodeContractEvent(xdrBase64: string): DecodedContractEvent {
   };
 }
 
+/** Decode one base64 ScVal (e.g. a Horizon operation parameter) to a plain JS value. */
+export function decodeScValBase64(value: string): unknown {
+  return scValToNative(xdr.ScVal.fromXDR(value, 'base64'));
+}
+
 /** One row of an RPC `getEvents` response. */
 export interface GetEventsRow {
   type: string;

@@ -20,7 +20,10 @@ a log line is not a reconciliation trail.
   pay-to, time window) and a `requestId`; the quote expires with the window.
 - **Verifies, not trusts.** Before serving, it reads the transaction from Stellar RPC, decodes the SEP-41
   `transfer` event and checks: succeeded, emitted by the quoted asset contract, recipient equals pay-to, amount at
-  least the quoted price, ledger close time inside the quote window. Failures come back as `402` with a
+  least the quoted price, ledger close time inside the quote window. When RPC `getTransaction` returns `NOT_FOUND`
+  because the transaction is older than testnet RPC retention (~7 days), it falls back to Horizon and requires both
+  the quoted SAC contract's `transfer(from, to, amount)` invocation and matching debit/credit effects, reporting
+  `source: "horizon"` and stating that the raw SEP-41 event XDR is unavailable. Failures come back as `402` with a
   machine-readable code (`amount_short`, `recipient_mismatch`, `asset_mismatch`, `outside_window`, …).
 - **Signs a receipt.** Canonical JSON (sorted keys, integers only), SHA-256 content hash, Ed25519 signature from a
   key in env. The receipt is self-contained: tx hash, ledger, close time, payer, pay-to, asset, matched amount,
@@ -40,7 +43,7 @@ client                                seller                                 Ste
   |  SEP-41 transfer(payer -> payTo, amount >= price) -------------------------> |
   |  GET /api/quote  X-PAYMENT: {txHash, requestId}                            |
   |------------------------------------>| verifyPayment(txHash, price, asset,     |
-  |                                     |   payTo, window) --RPC getTransaction--> |
+  |                                     |   payTo, window) --RPC/Horizon--------> |
   |                                     | sign receipt, record in ledger          |
   |  200 + receipt (X-RECEIPT-ID, X-PAYMENT-RESPONSE)                          |
   |<------------------------------------|                                          |
@@ -49,7 +52,8 @@ client                                seller                                 Ste
 
 ## How to run in one command
 
-Prerequisites: Node.js ≥ 22.13, network access to Stellar testnet RPC and friendbot. No wallet needed.
+Prerequisites: Node.js ≥ 22.13, network access to Stellar testnet RPC, Horizon (fallback for old transactions) and
+friendbot. No wallet needed.
 
 ```sh
 npm install
@@ -64,13 +68,16 @@ Automated proof (three assets, six payments, replay checks, ledger/CSV checks):
 
 ```sh
 npm run e2e       # rewrites docs/EVIDENCE.md from the run
-npm test          # 64 tests, verifier tests replay real captured testnet payloads
+npm test          # 74 tests, verifier tests replay real captured testnet payloads (RPC + Horizon fallback)
 ```
 
 ## Proof: real testnet payments
 
-All six transactions below are on Stellar testnet and independently confirmed with RPC `getTransaction` →
-`SUCCESS`. Full receipts, check tables and totals: [`EVIDENCE.md`](EVIDENCE.md).
+All six transactions below are on Stellar testnet and were independently confirmed with RPC `getTransaction` →
+`SUCCESS` at capture time (2026-12-14). On 2026-12-22 they had aged out of the testnet RPC retention window
+(120,960 ledgers, ~7 days), so RPC now answers `NOT_FOUND`; `npm run verify:evidence` re-verified all six through
+the live endpoints using the Horizon fallback (`valid: true`, `source: horizon`). Full receipts, check tables,
+totals and the live re-verification: [`EVIDENCE.md`](EVIDENCE.md).
 
 | Asset | Resource | Price | Transaction | Ledger | Receipt id |
 |---|---|---|---|---|---|
@@ -123,8 +130,12 @@ real third-party asset.
   key; the payment is an ordinary on-chain transfer signed by the payer's wallet.
 - **USDC liquidity is the testnet DEX's.** If the `USDC:GBBD47IF…` order book is empty, `npm run acquire:usdc`
   fails loudly instead of faking a balance.
-- **Verification needs the RPC.** `/api/verify` re-reads the chain; when the RPC is unreachable the report is
-  invalid with `rpc_error` instead of trusting the receipt body.
+- **Verification needs live RPC or Horizon, and testnet RPC retention is ~7 days.** `/api/verify` re-reads the
+  chain. If RPC `getTransaction` says `NOT_FOUND`, it falls back to Horizon for status/close time, the quoted SAC
+  contract's `transfer` invocation, and matching `account_debited`/`account_credited` effects. Horizon cannot prove
+  the raw SEP-41 contract event XDR (topic/data/event id), and the fallback labels that explicitly; classic
+  payments are rejected because they have effects but no SAC contract invocation. When RPC or Horizon is
+  unreachable or errors, the report is invalid with `rpc_error` instead of trusting the receipt body.
 - **Testnet only, on purpose.** Non-testnet configuration is rejected at startup. Receipt signatures would work
   unchanged on mainnet, but that is not implemented or tested here.
 
@@ -136,7 +147,7 @@ work from a clean clone.
 
 ## Repository
 
-`src/verifier` (RPC reader, XDR event decoding, pure verdict), `src/receipt` (canonical JSON, Ed25519), `src/ledger`
+`src/verifier` (RPC reader + Horizon fallback, XDR event decoding, pure verdict), `src/receipt` (canonical JSON, Ed25519), `src/ledger`
 (SQLite + CSV), `src/seller` (challenge store + Express middleware), `src/client` (x402 client), `src/demo`
 (server, pages), `scripts` (setup, demo, e2e, USDC acquisition, fixture capture), `fixtures` (captured testnet
-payloads), `test` (64 tests). See [`README.md`](../README.md) for the full guide.
+payloads plus Horizon transaction/operations/effects), `test` (74 tests). See [`README.md`](../README.md) for the full guide.

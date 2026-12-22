@@ -348,7 +348,7 @@ async function main(): Promise<void> {
   }
   console.log(`resetting local evidence ledger at ${ledgerPath}`);
   const ledger = new Ledger(ledgerPath);
-  const reader: ChainReader = createRpcReader(baseConfig.rpcUrl);
+  const reader: ChainReader = createRpcReader(baseConfig.rpcUrl, baseConfig.horizonUrl);
   const stellar = new rpc.Server(baseConfig.rpcUrl, { allowHttp: baseConfig.rpcUrl.startsWith('http://') });
 
   try {
@@ -620,6 +620,8 @@ ${earlierRuns}
 - The seller keeps 402 challenges in memory (single process). Restarting the server invalidates open quotes.
 - The e2e resets the local SQLite ledger before running so the totals match this document. Re-running it creates
   new testnet payments and rewrites this file.
+- Stellar testnet RPC retains only ~7 days of ledgers; once a payment ages out, the verifier falls back to Horizon
+  and labels the evidence source (see README Verifier rules).
 `;
 }
 

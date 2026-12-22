@@ -3,7 +3,7 @@ import {
   verifyReceiptSignature,
   type SignedReceipt,
 } from './receipt/receipt.js';
-import type { ChainReader, Check, PaymentEvidence, VerifyResult } from './verifier/types.js';
+import type { ChainReader, Check, PaymentEvidence, VerificationSource, VerifyResult } from './verifier/types.js';
 import { verifyPayment } from './verifier/verify.js';
 
 export interface VerifyReport {
@@ -13,6 +13,7 @@ export interface VerifyReport {
   hash: { valid: boolean; claimed: string | null; computed: string | null };
   onchain: {
     valid: boolean;
+    source?: VerificationSource;
     code?: string;
     detail?: string;
     checks: Check[];
@@ -110,7 +111,7 @@ export async function verifyReceiptInput(
       windowEnd,
     });
     if (result.valid) {
-      onchain = { valid: true, checks: result.checks, evidence: result.evidence };
+      onchain = { valid: true, source: result.source, checks: result.checks, evidence: result.evidence };
       const ev = result.evidence;
       const mismatches: string[] = [];
       if (payload.amount !== ev.amount) mismatches.push(`receipt amount ${String(payload.amount)} != on-chain amount ${ev.amount}`);
@@ -120,7 +121,13 @@ export async function verifyReceiptInput(
       consistency.errors = mismatches;
       consistency.ok = mismatches.length === 0;
     } else {
-      onchain = { valid: false, code: result.code, detail: result.detail, checks: result.checks };
+      onchain = {
+        valid: false,
+        ...(result.source ? { source: result.source } : {}),
+        code: result.code,
+        detail: result.detail,
+        checks: result.checks,
+      };
     }
   }
 

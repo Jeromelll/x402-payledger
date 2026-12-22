@@ -296,7 +296,7 @@ export async function startServer(): Promise<void> {
     process.exit(1);
   }
   const ledger = new Ledger(config.dbPath);
-  const reader = createRpcReader(config.rpcUrl);
+  const reader = createRpcReader(config.rpcUrl, config.horizonUrl);
   const demoPayerSecret = process.env.PAYER_SECRET?.trim();
   const demoPayer = demoPayerSecret ? Keypair.fromSecret(demoPayerSecret) : null;
   const app = createApp({ config, ledger, reader, demoPayer });
@@ -309,6 +309,7 @@ export async function startServer(): Promise<void> {
     console.log(`  receipt signer ${config.signer.publicKey()}`);
     console.log(`  ledger         ${config.dbPath}`);
     console.log(`  rpc            ${config.rpcUrl}`);
+    console.log(`  horizon        ${config.horizonUrl} (fallback for transactions older than RPC retention)`);
     console.log(`  demo payer     ${demoPayer ? `enabled (${demoPayer.publicKey()})` : 'disabled'}`);
     console.log(`  paid resources ${protectedResources(config).map((r) => r.path).join(', ')}`);
     console.log('');

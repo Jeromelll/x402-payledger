@@ -26,7 +26,7 @@ shared or multi-process challenge store (open quotes live in one process's memor
 
 | Piece | What it does |
 |---|---|
-| **Verifier** (`src/verifier/`) | Given a transaction hash, quoted price, asset contract id, pay-to address and time window, reads the transaction from Stellar RPC, decodes its contract events and returns a structured verdict with the checks it ran. |
+| **Verifier** (`src/verifier/`) | Given a transaction hash, quoted price, asset contract id, pay-to address and time window, reads the transaction from Stellar RPC (falling back to Horizon when the transaction is older than RPC retention), decodes its evidence and returns a structured verdict with the checks it ran and the source used. |
 | **Receipts** (`src/receipt/`) | Canonical JSON (sorted keys, integers only, no floats), SHA-256 content hash, Ed25519 signature. A public `/verify` page and `/api/verify` re-check signature **and** re-read the chain. |
 | **Ledger** (`src/ledger/`) | SQLite (`node:sqlite`). Every verified payment is stored once per transaction hash. REST list/filter/summary/single + CSV export. |
 | **Seller middleware** (`src/seller/`) | Express `paymentGate`: returns `402` with `PaymentRequirements` + challenge id, then verifies the payment, signs a receipt, records it and lets the paid route run. |
@@ -57,7 +57,8 @@ client                                seller                                Stel
 ### Prerequisites
 
 - **Node.js ≥ 22.13** (uses the built-in `node:sqlite`; no native build step) and npm.
-- Outbound HTTPS to Stellar **testnet** (`https://soroban-testnet.stellar.org`) and to friendbot
+- Outbound HTTPS to Stellar **testnet** (`https://soroban-testnet.stellar.org`), Horizon
+  (`https://horizon-testnet.stellar.org`, the fallback for transactions older than RPC retention) and to friendbot
   (`https://friendbot.stellar.org`, for funding throwaway accounts).
 - No Stellar account, wallet or mainnet funds are needed — the setup script creates three throwaway testnet
   accounts and a throwaway testnet asset for you.
@@ -74,6 +75,7 @@ gitignored). **Never commit `.env`.** Only `.env.example` belongs in git.
 |---|---|---|
 | `STELLAR_NETWORK` | yes | Must be `testnet`. |
 | `STELLAR_RPC_URL` | no | Soroban RPC endpoint. Default `https://soroban-testnet.stellar.org`. |
+| `STELLAR_HORIZON_URL` | no | Horizon endpoint used only when RPC `getTransaction` returns `NOT_FOUND` (testnet RPC retains ~7 days). Default `https://horizon-testnet.stellar.org`; non-testnet URLs are refused. |
 | `PAYLEDGER_PAY_TO` | yes | Seller public key (`G...`) that payments are sent to. |
 | `PAYLEDGER_ASSET_CODE` | no | Asset code. Default `TUSDC` (the demo asset from setup). Use `USDC` for testnet USDC. |
 | `PAYLEDGER_ASSET_ISSUER` | for issued assets | Issuer public key (`G...`). For testnet USDC use Circle's public testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. The SAC contract id is derived from code + issuer. |
@@ -234,10 +236,24 @@ A receipt is three things:
    `payer_mismatch`.
 6. Sum of qualifying transfers is `>= priceBaseUnits`, otherwise `amount_short`.
 
-RPC failures return `rpc_error` instead of throwing. The transaction and its events are read with
+RPC failures return `rpc_error` instead of throwing; an RPC transport/HTTP/JSON-RPC error is never treated as
+`NOT_FOUND` and does not trigger the Horizon fallback. The transaction and its events are read with
 `getTransaction` (per-transaction `events.contractEventsXdr`); if a node does not return per-tx events, the
 verifier falls back to `getEvents` over the transaction's ledger filtered by contract id and matched on txHash.
 Decoding uses `@stellar/stellar-sdk`'s `scValToNative`.
+
+**Horizon fallback for transactions older than RPC retention.** Stellar testnet Soroban RPC retains only 120,960
+ledgers (~7 days); `getTransaction` returns `NOT_FOUND` for older transactions. When — and only when — RPC returns
+`NOT_FOUND`, the verifier asks Horizon (`STELLAR_HORIZON_URL`, default `https://horizon-testnet.stellar.org`) for
+the transaction status/ledger/close time, its operations, and its effects. A fallback transfer is accepted only if
+both agree: an `invoke_host_function` operation invoked the quoted SAC contract's `transfer(from, to, amount)`, and
+the effects show a matching `account_debited` for `from` and `account_credited` for `to` for the same asset and
+amount (the classic asset label is cross-checked against the quote). Classic payments produce effects but no SAC
+contract invocation, so they are rejected. If Horizon has no such transaction either, the result is `tx_not_found`;
+if Horizon itself fails, the result is `rpc_error`. Every result reports `source: "rpc" | "horizon"` (the
+verification report exposes `onchain.source`); on the fallback path an `evidence_source` check and the
+`asset_contract` check label state explicitly that Horizon cannot provide the raw SEP-41 contract event XDR
+(topic/data/event id), only the contract invocation plus corroborating balance effects.
 
 **Replay protection**: one transaction hash can back at most one receipt (`tx_hash UNIQUE` in SQLite, checked
 before signing). Presenting the same tx again returns `402` with `tx_already_used`, and a challenge is bound to
@@ -246,21 +262,27 @@ its HTTP method + path and expires with its quote window.
 ## Tests
 
 ```sh
-npm test        # 64 tests: canonical JSON, receipts, ledger, verifier, seller/server
+npm test        # 74 tests: canonical JSON, receipts, ledger, verifier (RPC + Horizon fallback), seller/server
 npm run typecheck
 ```
 
 Verifier tests replay **real captured testnet payloads** in `fixtures/` (see `fixtures/README.md` and
 `fixtures/manifest.json`): a 0.10 payment, a 0.25 overpayment, a 0.05 underpayment, a classic XLM payment that
-emits a native-asset transfer event (asset mismatch), and a `getEvents` response for the fallback path. Fixtures
-were captured by `scripts/capture-fixtures.ts`. Seller/server tests drive the real Express app against those
-fixtures with a fixed clock, so a full 402 → 200 → receipt → verify cycle is exercised without network access.
+emits a native-asset transfer event (asset mismatch), and a `getEvents` response for the fallback path. Horizon
+transaction/operations/effects payloads for the same transactions are in `fixtures/horizon/`, captured by
+`npm run capture:horizon-fixtures`; the fallback tests cover an aged-out payment, over/underpayment, a classic
+payment rejected despite matching effects, effects that do not corroborate the operation, a failed transaction,
+`tx_not_found` when both RPC and Horizon lack the hash, and real RPC/Horizon failures reported as `rpc_error`.
+Seller/server tests drive the real Express app against those fixtures with a fixed clock, so a full 402 → 200 →
+receipt → verify cycle is exercised without network access.
 
 ## Evidence
 
 `docs/EVIDENCE.md` is generated by `npm run e2e` and records the committed run: six real testnet payments across
 three assets, transaction hashes, ledger numbers, the full signed receipts, every check with observed values,
-the replay rejections, and ledger/CSV totals.
+the replay rejections, and ledger/CSV totals. On 2026-12-22 those six transactions had aged out of the testnet
+RPC retention window; `npm run verify:evidence` re-verified all six through the live endpoints with the Horizon
+fallback (`valid: true`, `source: horizon`). The result is recorded in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 | Asset | Resource | Price | Transaction | Ledger | Receipt id |
 |---|---|---|---|---|---|
@@ -306,7 +328,7 @@ src/
   env.ts                 tiny .env loader
   verify-service.ts      receipt hash + signature + fresh on-chain re-check report
   stellar/               asset/SAC helpers, transaction submit helpers
-  verifier/              chain reader (RPC), XDR event decode, pure evaluatePayment
+  verifier/              chain reader (RPC + Horizon fallback), XDR event decode, pure evaluatePayment
   receipt/               canonical JSON, signing, verification, base64url encoding
   ledger/                node:sqlite ledger, filters, summary, CSV
   x402/wire.ts           x402 headers/body types and base64 helpers
@@ -314,7 +336,7 @@ src/
   client/x402-client.ts  x402Fetch: 402 → on-chain transfer → retry → receipt
   demo/                  Express app, pages, entrypoint
 public/                  style.css, index.js, verify.js
-scripts/                 setup-testnet, demo, acquire-usdc, capture-fixtures, e2e-testnet
+scripts/                 setup-testnet, demo, acquire-usdc, capture-fixtures, capture-horizon-fixtures, reverify-evidence, e2e-testnet
 fixtures/                captured testnet payloads + manifest
 test/                    vitest suites + fixture readers
 docs/EVIDENCE.md         generated proof of the real testnet run (3 assets)
@@ -342,7 +364,12 @@ AGENTS.md                short entry point for AI agents working in this repo
 - **The demo payer is a convenience.** `POST /api/demo/pay` and `npm run e2e` use the throwaway testnet payer
   key from gitignored `.env` so a judge can reproduce a payment in one click. The seller itself never needs a
   payer key, and the payment is a normal on-chain transfer signed by the payer.
-- **Verification needs the RPC.** `/api/verify` re-reads the chain; if the RPC is unreachable the report is
-  invalid with `rpc_error` rather than trusting the receipt body.
+- **Verification needs live RPC or Horizon, and RPC retention is short.** Stellar testnet Soroban RPC keeps only
+  120,960 ledgers (~7 days), so `getTransaction` returns `NOT_FOUND` for older payments. `/api/verify` reads the
+  transaction from RPC first and, only on `NOT_FOUND`, falls back to Horizon: transaction status/close time, the
+  quoted SAC contract's `transfer(from, to, amount)` invocation, and matching `account_debited`/`account_credited`
+  effects. Horizon does not carry the raw SEP-41 contract event XDR (topic/data/event id); the fallback labels that
+  gap explicitly instead of claiming the event. If RPC/Horizon are unreachable or fail, the report is invalid with
+  `rpc_error` rather than trusting the receipt body.
 - **Testnet only.** Mainnet configuration is rejected on purpose. Receipt signatures would work unchanged on
   mainnet, but this repository does not implement or test that.
