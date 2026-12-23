@@ -69,7 +69,9 @@ start.
 ### Environment variables
 
 Copy `.env.example` to `.env` and fill it in, or let `npm run setup:testnet` write `.env` for you (it is
-gitignored). **Never commit `.env`.** Only `.env.example` belongs in git.
+gitignored). If you copy the template without filling it in, `npm run demo` stops and tells you to run
+`npm run setup:testnet`, which replaces the placeholder values with throwaway testnet keys. **Never commit `.env`.**
+Only `.env.example` belongs in git.
 
 | Variable | Required | Meaning |
 |---|---|---|
@@ -105,7 +107,7 @@ npm run demo            # starts the seller + UI on http://localhost:4021
 
 On a fresh clone there is no `.env` yet: `npm run demo` notices that, runs the testnet setup (generates
 throwaway keys, funds them from friendbot, deploys the asset's SAC, mints 1000 TUSDC to the payer, writes
-gitignored `.env`), and then starts the server. First start takes ~35 s; later starts are immediate. You can
+gitignored `.env`), and then starts the server. First start takes ~35–45 s; later starts are immediate. You can
 also run the setup explicitly with `npm run setup:testnet` (idempotent, reuses the keys in `.env` and prints the
 throwaway public addresses and the asset's SAC contract id).
 
@@ -355,8 +357,8 @@ AGENTS.md                short entry point for AI agents working in this repo
   are verified, receipted and reconciled by the same code, with real transactions in `docs/EVIDENCE.md`. What is
   *not* used: Circle's faucet (web reCAPTCHA + API key, see [Why the base demo asset is TUSDC](#why-the-base-demo-asset-is-tusdc-and-what-a-judge-can-check)).
 - **USDC liquidity is someone else's.** The DEX route depends on testnet order-book liquidity for
-  `USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. It was deep enough on 2026-12-14 (5 XLM bought 11.8–23.3 USDC across runs); if the
-  book is empty the acquisition step fails loudly instead of faking a balance.
+  `USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. It was deep enough on 2026-12-14 (5 XLM bought about 11.8 USDC in both runs that
+  day); if the book is empty the acquisition step fails loudly instead of faking a balance.
 - **Challenges are in memory** in a single process (capped at 10 000 entries, pruned on use). Restarting the
   server invalidates open quotes; running several seller instances would need a shared challenge store.
 - **No authentication or rate limiting** on the REST API. Receipts and verification are public read-only data by

@@ -31,7 +31,7 @@ totals below describe exactly the six payments listed.
 
 ### USDC acquisition (no faucet, no captcha, no API key)
 
-DEX path payment: sold 5 XLM, received 69.5075709 USDC (destMin 0.1666667), tx [`3a39a8b77955925cf6f710f39e0f5081ad88e41c98a11c11424f4383acc261e6`](https://stellar.expert/explorer/testnet/tx/3a39a8b77955925cf6f710f39e0f5081ad88e41c98a11c11424f4383acc261e6), ledger 6249116.
+DEX path payment: sold 5 XLM, received 11.8138540 USDC (destMin 0.1666667), tx [`3a39a8b77955925cf6f710f39e0f5081ad88e41c98a11c11424f4383acc261e6`](https://stellar.expert/explorer/testnet/tx/3a39a8b77955925cf6f710f39e0f5081ad88e41c98a11c11424f4383acc261e6), ledger 6249116.
 
 Trustlines: payer already present, seller already present. Amounts: payer USDC 57.6937169 → 69.5075709.
 
@@ -278,7 +278,7 @@ one on-chain payment backs exactly one receipt.
 
 **three-asset run (commit 2af286a)**
 
-USDC for this run was bought on the Stellar DEX: 5 XLM -> 23.29 USDC in `9751c68a17134334835851678e8d25abdaa6f6b731763c7764c0ec4fab540b2f` (ledger 6248853).
+USDC for this run was bought on the Stellar DEX: 5 XLM -> 11.8180492 USDC in `9751c68a17134334835851678e8d25abdaa6f6b731763c7764c0ec4fab540b2f` (ledger 6248853).
 
 | Asset | Resource | Transaction | Ledger | Receipt id |
 |---|---|---|---|---|
@@ -368,24 +368,20 @@ documented by transaction hash, ledger, close time, price and receipt id, and ar
 `verifyPayment` using the documented terms and a ±60 s window around the documented close time. The three
 embedded receipts additionally pass canonical hash, Ed25519 signature, and receipt/chain consistency checks.
 
-The live HTTP endpoint was also checked against the TUSDC receipt (`POST /api/verify` on the real app with
-`createRpcReader`):
+The same verification the `/api/verify` handler runs (`verifyReceiptInput` with `createRpcReader` and the
+EVIDENCE seller's signer configured as trusted) was re-run against the TUSDC receipt on 2026-12-23. Summary of the
+returned report (the full JSON also carries the receipt body and each check's expected/observed values):
 
-```json
-{
-  "valid": true,
-  "receiptId": "bfd5972f78c8031228f50ad58e4b51630ef0dc9dbd3bb10669211d595b3b2328",
-  "hash": true,
-  "signature": true,
-  "onchain": {
-    "valid": true,
-    "source": "horizon",
-    "checks": ["tx_status:pass", "time_window:pass", "evidence_source:pass", "asset_contract:pass", "recipient:pass", "amount:pass"],
-    "evidence": { "ledger": 6249117, "closedAt": "2026-12-14T17:27:18.000Z", "amount": "1000000", "source": "horizon" }
-  },
-  "consistency": { "ok": true, "errors": [] },
-  "errors": []
-}
+```text
+valid: true
+receiptId: bfd5972f78c8031228f50ad58e4b51630ef0dc9dbd3bb10669211d595b3b2328
+hash: valid=true claimed=bfd5972f78c8031228f50ad58e4b51630ef0dc9dbd3bb10669211d595b3b2328 computed=null
+signature: valid=true signer=GCZUNLJ5DMWWBXDTDRMLDPBRFLOW7VMZWDMDVQA7A2HZSXYH4EY523O6 trusted=true
+onchain: valid=true source=horizon
+  checks: tx_status:pass time_window:pass evidence_source:pass asset_contract:pass recipient:pass amount:pass
+  evidence: ledger=6249117 closedAt=2026-12-14T17:27:18.000Z amount=1000000 source=horizon
+consistency: ok=true errors=[]
+errors: []
 ```
 
 The rendered `GET /verify?receipt=…` page contained `VALID RECEIPT` and showed the verification source.

@@ -62,7 +62,7 @@ const PREVIOUS_RUNS: PreviousRun[] = [
   {
     label: 'three-asset run (commit 2af286a)',
     notes:
-      'USDC for this run was bought on the Stellar DEX: 5 XLM -> 23.29 USDC in ' +
+      'USDC for this run was bought on the Stellar DEX: 5 XLM -> 11.8180492 USDC in ' +
       '`9751c68a17134334835851678e8d25abdaa6f6b731763c7764c0ec4fab540b2f` (ledger 6248853).',
     rows: [
       ['TUSDC', '/api/quote', 'c00a4fde4e74b505fab121e98aa90d080d09ddd911f53498b1d966819f5dfb9c', 6248854, '6b1bbbe36ff389085b79de5ba51fa7a846ec96b885121aab855a3d12637217c8'],
@@ -519,8 +519,9 @@ The rendered verify page (\`GET /verify?receipt=…\`) was fetched for this rece
         .join('\n'),
   ).join('\n\n');
 
+  const usdcReceived = (Number(setup.usdc.payerUsdcAfter) - Number(setup.usdc.payerUsdcBefore)).toFixed(7);
   const usdcSwap = setup.usdc.swap
-    ? `DEX path payment: sold ${setup.usdc.swap.sendXlm} XLM, received ${setup.usdc.payerUsdcAfter} USDC (destMin ${setup.usdc.swap.destMinUsdc}), tx [\`${setup.usdc.swap.txHash}\`](${explorerTx(setup.usdc.swap.txHash)}), ledger ${setup.usdc.swap.ledger ?? '?'}.`
+    ? `DEX path payment: sold ${setup.usdc.swap.sendXlm} XLM, received ${usdcReceived} USDC (destMin ${setup.usdc.swap.destMinUsdc}), tx [\`${setup.usdc.swap.txHash}\`](${explorerTx(setup.usdc.swap.txHash)}), ledger ${setup.usdc.swap.ledger ?? '?'}.`
     : `The payer already held testnet USDC from an earlier DEX path payment, so no swap was needed in this run (run \`npx tsx scripts/acquire-usdc.ts\` to repeat the acquisition).`;
 
   return `# Evidence — real testnet x402 payments in three assets

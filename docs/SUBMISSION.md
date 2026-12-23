@@ -111,7 +111,9 @@ real third-party asset.
 1. Open the transaction on [stellar.expert testnet](https://stellar.expert/explorer/testnet) and confirm one
    `transfer` event from the payer to the pay-to address for the asset's SAC, amount ≥ the price.
 2. Run `npm run demo`, paste any receipt from [`EVIDENCE.md`](EVIDENCE.md) into `/verify`, and watch it recompute
-   the hash, check the signature and re-read the chain.
+   the hash, check the signature and re-read the chain. On a freshly provisioned demo the receipt signer is a new
+   key, so `Trusted seller key` shows `no (unrecognised key)` (`trusted: false`) while the hash, signature and
+   on-chain checks still pass (aged-out transactions through the Horizon fallback).
 3. Run `npm test` (verifier tests over captured real testnet payloads) and `npm run e2e` (fresh real payments and
    a regenerated evidence file).
 4. Tamper with a receipt (change the amount) and confirm `/verify` reports `INVALID RECEIPT` and which check failed.
