@@ -5,8 +5,8 @@ A transcript of the shortest path a judge can follow. Every command and every ou
 against a fresh clone of `main`. **Stellar testnet only**; no wallet, account or funds needed.
 
 **Tested commit:** `ca8df9d` — `ca8df9d feat(verifier): fall back to Horizon when RPC has aged out a transaction`.
-Later commits fix documentation numbers and the `e2e` evidence generator; the demo and verifier flow reproduced
-below is unchanged.
+Later commits only touch documentation and the `e2e` evidence generator; `src/` is unchanged from `ca8df9d`,
+so the demo and verifier flow reproduced below is unchanged.
 
 Prerequisites: Node.js ≥ 22.13 and npm (`node v22.23.2` / `npm 10.9.8` here), plus outbound HTTPS to
 `https://soroban-testnet.stellar.org`, `https://horizon-testnet.stellar.org` and `https://friendbot.stellar.org`.

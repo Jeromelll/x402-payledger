@@ -140,6 +140,9 @@ real third-party asset.
   unreachable or errors, the report is invalid with `rpc_error` instead of trusting the receipt body.
 - **Testnet only, on purpose.** Non-testnet configuration is rejected at startup. Receipt signatures would work
   unchanged on mainnet, but that is not implemented or tested here.
+- **Dependency advisory.** `npm audit` reports 5 advisories in the full tree (2 high in production, in `axios`
+  pinned by `@stellar/stellar-sdk` 17.5.0); the offered fix is a breaking SDK downgrade and is not applied. The
+  testnet flow documented here runs with it. See [`VERIFY.md`](VERIFY.md).
 
 ## Stack
 

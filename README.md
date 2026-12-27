@@ -375,3 +375,7 @@ AGENTS.md                short entry point for AI agents working in this repo
   `rpc_error` rather than trusting the receipt body.
 - **Testnet only.** Mainnet configuration is rejected on purpose. Receipt signatures would work unchanged on
   mainnet, but this repository does not implement or test that.
+- **Dependency advisory.** `npm audit` reports 5 advisories in the full tree (2 high in the production tree, in
+  `axios` pinned by `@stellar/stellar-sdk` 17.5.0). The offered fix is a breaking downgrade of the SDK and is not
+  applied; the flow above runs with the advisory in place. See [`docs/VERIFY.md`](docs/VERIFY.md) for the audit
+  output.
